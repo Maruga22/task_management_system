@@ -23,14 +23,9 @@ def prompt_new_task():
     title = input("Enter task title: ").strip()
     description = input("Enter task description: ").strip()
     due_date = input("Enter due date (YYYY-MM-DD): ").strip()
-    task = {
-        "title": title,
-        "description": description,
-        "due_date": due_date,
-        "completed": False,
-    }
-    add_task(task["title"], task["description"], task["due_date"])
-    print(f"Task added: {task['title']}")
+    task = add_task(title, description, due_date)
+    print("Task added successfully")
+    print(f"Task '{task['title']}' added.")
 
 
 def prompt_complete_task():
@@ -40,7 +35,9 @@ def prompt_complete_task():
     display_all_tasks()
     try:
         index = int(input("Enter the task index to mark as complete: ").strip())
-        mark_task_as_complete(index)
+        task = mark_task_as_complete(index)
+        print("Task marked as complete.")
+        print(f"Complete: {task['title']}")
     except ValueError:
         print("Please enter a valid integer index.")
     except IndexError as error:
@@ -60,9 +57,17 @@ def main():
         elif choice == "2":
             prompt_complete_task()
         elif choice == "3":
-            view_pending_tasks()
+            pending = view_pending_tasks()
+            if not pending:
+                print("No pending tasks.")
+            else:
+                print("\nPending tasks:")
+                for index, task in enumerate(pending):
+                    due = task["due_date"] if task["due_date"] is not None else "No due date"
+                    print(f"{index}: {task['title']} - due {due}")
         elif choice == "4":
-            calculate_progress()
+            progress = calculate_progress()
+            print(f"Progress: {progress:.2f}%")
         elif choice == "5":
             print("Exiting the program...")
             break
@@ -72,3 +77,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+1

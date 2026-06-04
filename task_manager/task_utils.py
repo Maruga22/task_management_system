@@ -1,19 +1,20 @@
-try:
-    from task_manager.task_utils import *  # type: ignore[import]
-except ImportError as error:
-    raise ImportError("Could not import task_manager.task_utils. Ensure the package is installed and available on sys.path.") from error
+from task_manager.validation import (
+    validate_task_title,
+    validate_task_description,
+    validate_due_date,
+)
 
 tasks = []
 
 
-def add_task(title: str, due_date: str = None):
-    if not isinstance(title, str) or not title.strip():
-        raise ValueError("Task title must be a non-empty string.")
-    if due_date is not None and not isinstance(due_date, str):
-        raise ValueError("Due date must be a string if provided.")
+def add_task(title: str, description: str = None, due_date: str = None):
+    title = validate_task_title(title)
+    description = validate_task_description(description)
+    due_date = validate_due_date(due_date) if due_date is not None else None
 
     task = {
-        "title": title.strip(),
+        "title": title,
+        "description": description,
         "due_date": due_date,
         "completed": False,
     }
@@ -21,17 +22,28 @@ def add_task(title: str, due_date: str = None):
     return task
 
 
-def mark_task_as_complete(title: str):
-    if not isinstance(title, str) or not title.strip():
-        raise ValueError("Task title must be a non-empty string.")
+def mark_task_as_complete(index):
+    if isinstance(index, str):
+        if not index.strip():
+            raise ValueError("Task index or title must be non-empty.")
+        try:
+            index = int(index.strip())
+        except ValueError:
+            normalized_title = index.strip()
+            for task in tasks:
+                if task["title"] == normalized_title:
+                    task["completed"] = True
+                    return task
+            raise ValueError(f"Task with title '{normalized_title}' not found.")
 
-    normalized_title = title.strip()
-    for task in tasks:
-        if task["title"] == normalized_title:
-            task["completed"] = True
-            return task
+    if not isinstance(index, int):
+        raise TypeError("Task index must be an integer.")
+    if index < 0 or index >= len(tasks):
+        raise IndexError("Task index out of range.")
 
-    raise ValueError(f"Task with title '{normalized_title}' not found.")
+    task = tasks[index]
+    task["completed"] = True
+    return task
 
 
 def view_pending_tasks():
