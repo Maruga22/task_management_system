@@ -46,14 +46,18 @@ def mark_task_as_complete(index):
     return task
 
 
-def view_pending_tasks():
-    return [task for task in tasks if not task["completed"]]
+def view_pending_tasks(tasks_list=None):
+    if tasks_list is None:
+        tasks_list = tasks
+    return [task for task in tasks_list if not task["completed"]]
 
 
-def calculate_progress():
-    if not tasks:
+def calculate_progress(tasks_list=None):
+    if tasks_list is None:
+        tasks_list = tasks
+    if not tasks_list:
         return 0.0
-    completed = sum(1 for task in tasks if task["completed"])
-    return (completed / len(tasks)) * 100
+    completed = sum(1 for task in tasks_list if task["completed"])
+    return (completed / len(tasks_list)) * 100
 
 __all__ = ["add_task", "mark_task_as_complete", "view_pending_tasks", "calculate_progress", "tasks"]

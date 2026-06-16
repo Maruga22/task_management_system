@@ -36,11 +36,8 @@ def validate_due_date(due_date):
 
     due_date = due_date.strip()
     try:
-        parsed = datetime.datetime.strptime(due_date, "%Y-%m-%d").date()
+        datetime.datetime.strptime(due_date, "%Y-%m-%d")
     except ValueError:
         raise ValueError("Due date must be in YYYY-MM-DD format.")
 
-    if parsed < datetime.date.today():
-        raise ValueError("Due date cannot be in the past.")
-
-    return parsed.isoformat()
+    return due_date

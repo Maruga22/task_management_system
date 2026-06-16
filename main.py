@@ -1,6 +1,13 @@
 from task_manager.task_utils import add_task, mark_task_as_complete, view_pending_tasks, calculate_progress, tasks
 
 
+def safe_input(prompt):
+    try:
+        return input(prompt)
+    except EOFError:
+        return None
+
+
 def print_menu():
     print("\nTask Management System")
     print("1. Add Task")
@@ -21,12 +28,23 @@ def display_all_tasks():
 
 
 def prompt_new_task():
-    title = input("Enter task title: ").strip()
-    description = input("Enter task description: ").strip() or None
-    due_date = input("Enter due date (YYYY-MM-DD) [optional]: ").strip() or None
-    task = add_task(title, description, due_date)
-    print("Task added successfully")
-    print(f"Task '{task['title']}' added.")
+    title_input = safe_input("Enter task title: ")
+    if title_input is None:
+        raise EOFError
+    title = title_input.strip()
+
+    description_input = safe_input("Enter task description: ")
+    if description_input is None:
+        raise EOFError
+    description = description_input.strip() or None
+
+    due_date_input = safe_input("Enter due date (YYYY-MM-DD) [optional]: ")
+    if due_date_input is None:
+        raise EOFError
+    due_date = due_date_input.strip() or None
+
+    add_task(title, description, due_date)
+    print("Task added successfully!")
 
 
 def prompt_complete_task():
@@ -34,29 +52,46 @@ def prompt_complete_task():
         print("No tasks to mark as complete.")
         return
     display_all_tasks()
+    index_input = safe_input("Enter the task index to mark as complete: ")
+    if index_input is None:
+        raise EOFError
+
     try:
-        index = int(input("Enter the task index to mark as complete: ").strip())
-        task = mark_task_as_complete(index)
-        print("Task marked as complete.")
-        print(f"Complete: {task['title']}")
+        index = int(index_input.strip())
+        mark_task_as_complete(index)
     except ValueError:
         print("Please enter a valid integer index.")
+        return
     except IndexError as error:
         print(error)
+        return
+
+    print("Task marked as complete!")
 
 
 def main():
     while True:
         print_menu()
-        choice = input("Enter your choice (1-5): ").strip()
+        choice_input = safe_input("Enter your choice (1-5): ")
+        if choice_input is None:
+            print("Exiting the program...")
+            break
+        choice = choice_input.strip()
 
         if choice == "1":
             try:
                 prompt_new_task()
+            except EOFError:
+                print("Exiting the program...")
+                break
             except Exception as error:
                 print(f"Error: {error}")
         elif choice == "2":
-            prompt_complete_task()
+            try:
+                prompt_complete_task()
+            except EOFError:
+                print("Exiting the program...")
+                break
         elif choice == "3":
             pending = view_pending_tasks()
             if not pending:
