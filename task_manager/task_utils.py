@@ -10,7 +10,7 @@ tasks = []
 def add_task(title: str, description: str = None, due_date: str = None):
     title = validate_task_title(title)
     description = validate_task_description(description)
-    due_date = validate_due_date(due_date) if due_date is not None else None
+    due_date = validate_due_date(due_date) if due_date else None
 
     task = {
         "title": title,

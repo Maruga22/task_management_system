@@ -43,4 +43,4 @@ def validate_due_date(due_date):
     if parsed < datetime.date.today():
         raise ValueError("Due date cannot be in the past.")
 
-    return parsed
+    return parsed.isoformat()

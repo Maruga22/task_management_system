@@ -16,13 +16,14 @@ def display_all_tasks():
         return
     for index, task in enumerate(tasks):
         status = "Complete" if task["completed"] else "Pending"
-        print(f"{index}: {task['title']} - due {task['due_date']} [{status}]")
+        due = task["due_date"] if task["due_date"] else "No due date"
+        print(f"{index}: {task['title']} - due {due} [{status}]")
 
 
 def prompt_new_task():
     title = input("Enter task title: ").strip()
-    description = input("Enter task description: ").strip()
-    due_date = input("Enter due date (YYYY-MM-DD): ").strip()
+    description = input("Enter task description: ").strip() or None
+    due_date = input("Enter due date (YYYY-MM-DD) [optional]: ").strip() or None
     task = add_task(title, description, due_date)
     print("Task added successfully")
     print(f"Task '{task['title']}' added.")
